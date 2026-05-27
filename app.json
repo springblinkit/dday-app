@@ -1,0 +1,83 @@
+{
+  "expo": {
+    "name": "D-Day",
+    "slug": "dday-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "ddayapp",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.ddayapp",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "디데이 배경 이미지를 선택하기 위해 사진 라이브러리 접근이 필요합니다.",
+        "NSCameraUsageDescription": "디데이에 사용할 사진을 찍기 위해 카메라 접근이 필요합니다.",
+        "UIBackgroundModes": [
+          "fetch",
+          "remote-notification"
+        ]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.example.ddayapp",
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES",
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM",
+        "USE_EXACT_ALARM"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#ffffff",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "디데이 배경 이미지를 선택하기 위해 사진 라이브러리 접근이 필요합니다.",
+          "cameraPermission": "디데이 사진을 찍기 위해 카메라 접근이 필요합니다."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "디데이 이미지를 저장하기 위해 사진 라이브러리 접근이 필요합니다.",
+          "savePhotosPermission": "공유용 이미지를 저장하기 위해 권한이 필요합니다.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "expo-sqlite",
+      "expo-font",
+      "expo-asset",
+      "@react-native-community/datetimepicker"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "00000000-0000-0000-0000-000000000000"
+      }
+    }
+  }
+}

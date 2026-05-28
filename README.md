@@ -48,43 +48,177 @@ dday-app/
         └── notifications.ts  # 로컬 알림 스케줄링
 ```
 
-## 실행 방법 (Windows)
+## 실행 방법 (Windows, 단계별 터미널 명령)
+
+> 사전 준비: Node.js LTS 20+ 설치, 폰 / 에뮬레이터 준비
+
+---
+
+### 단계 0. 프로젝트 폴더 진입 (모든 명령의 시작점)
 
 ```powershell
 cd C:\Users\user\Desktop\blinkit\dday-app
+```
+
+---
+
+### 단계 1. 의존성 설치 (최초 1회 또는 패키지 변경 시)
+
+```powershell
 npm install
-npm start
 ```
 
-* Expo Go 앱(Android/iOS 모두 가능)으로 QR 스캔하면 즉시 실행됩니다.
-  단, `expo-notifications`의 일부 기능은 SDK 53 부터 Expo Go에서 동작이 제한됩니다.
-  로컬 알림 풀 테스트는 development build를 권장합니다.
-* Android 에뮬레이터: `npm run android` (Android Studio 필요)
-
-### Development Build (Android, Windows)
-
-알림 등 네이티브 기능을 완전히 테스트하려면 dev client APK를 만듭니다.
+설치 중 peer dependency 충돌이 뜨면 한 번만:
 
 ```powershell
-npm install -g eas-cli
-eas login
-eas build:configure
-npm run build:android       # development profile (APK)
+npm install --legacy-peer-deps
 ```
 
-빌드 완료되면 EAS 콘솔에서 APK를 다운받아 기기에 설치하고,
-`npm run start:dev` 로 개발 서버를 띄운 뒤 dev client에서 접속하세요.
-
-### iOS (Windows에서는 EAS Build 필요)
+설치 후 모든 Expo 패키지 버전 정합성 자동 보정:
 
 ```powershell
-npm run build:ios           # development (시뮬레이터 X, 실기기 IPA)
-npm run build:ios:prod      # 프로덕션 IPA, App Store 제출용
+npx expo install --fix
+```
+
+---
+
+### 단계 2-A. Expo Go로 빠르게 화면 확인 (실기기, 같은 Wi-Fi)
+
+폰 Expo Go 앱 버전과 프로젝트 SDK가 같을 때만 됨.
+
+```powershell
+npx expo start
+```
+
+* 터미널의 QR을 폰 Expo Go로 스캔.
+* "접속 안 됨/파란 화면"이 뜨면 → 단계 2-B (터널 모드)로.
+
+---
+
+### 단계 2-B. 같은 Wi-Fi가 아니거나 방화벽 문제일 때 — 터널 모드
+
+```powershell
+npx expo start --tunnel
+```
+
+* 처음이면 `@expo/ngrok 설치할까요?` → `Y` / Enter
+* 약간 느리지만 거의 항상 연결됨.
+
+---
+
+### 단계 2-C. Android 에뮬레이터로 실행 (Android Studio 설치 필요)
+
+```powershell
+npx expo start --android
+```
+
+* AVD 선택 화면이 뜨면 **Pixel_9_Pro** 권장 (Enter).
+* 에뮬레이터가 부팅된 뒤 자동으로 앱이 로드됨.
+
+---
+
+### 단계 2-D. 캐시가 꼬였을 때 강제 리셋
+
+```powershell
+npx expo start -c
+```
+
+또는 완전 초기화:
+
+```powershell
+rmdir /s /q node_modules
+del package-lock.json
+npm install --legacy-peer-deps
+npx expo start -c
+```
+
+---
+
+### Metro가 떠 있는 동안 쓰는 키
+
+| 키 | 동작 |
+|---|---|
+| `r` | reload (변경된 코드 다시 로드) |
+| `j` | 디버거 열기 |
+| `m` | Toggle dev menu |
+| `?` | 도움말 |
+| `Ctrl+C` | 서버 종료 |
+
+---
+
+## 알림까지 실제로 테스트하려면 — Development Build
+
+`expo-notifications`는 SDK 53+ 부터 Expo Go에서 제한됩니다.
+실제 알림 발송을 확인하려면 dev client APK를 만들어야 합니다.
+
+### 단계 3-1. EAS CLI 준비 + 로그인 (최초 1회)
+
+```powershell
+npx eas-cli login
+```
+
+* 이메일/비밀번호 입력 (expo.dev 계정).
+
+### 단계 3-2. 프로젝트를 EAS에 등록 (최초 1회)
+
+```powershell
+npx eas-cli init
+```
+
+* "Create a new project?" → `Yes`
+* `app.json`의 `extra.eas.projectId`가 실제 UUID로 자동 기록됨.
+
+> 이미 등록돼있는데 projectId가 잘못된 값이라면, `app.json`에서 `extra.eas.projectId` 줄을 통째로 지운 뒤 다시 `init` 실행.
+
+### 단계 3-3. Android 개발 빌드 (클라우드, 10~15분)
+
+```powershell
+npx eas-cli build --profile development --platform android
+```
+
+* "git init 할까요?" → `Yes`
+* "expo-dev-client 설치할까요?" → `Yes`
+* "Keystore 새로 만들까요?" → `Yes`
+* 끝나면 APK 다운로드 URL이 터미널에 출력됨 + 진행 로그 페이지 URL도 표시.
+
+### 단계 3-4. APK 폰에 설치
+
+* 출력된 URL을 폰 브라우저로 열어 APK 다운로드 → 탭해서 설치.
+* "알 수 없는 출처" 한 번 허용.
+* 폰에 **D-Day**라는 dev client 앱이 설치됨 (Expo Go랑 다른 별도 앱).
+
+### 단계 3-5. 개발 서버 띄우고 dev client에서 접속
+
+```powershell
+npx expo start --dev-client
+```
+
+* 폰의 D-Day 앱 실행 → 자동 감지된 dev server를 탭하거나 QR 스캔.
+* 이제 실제 로컬 알림까지 정상 동작.
+
+---
+
+## iOS 빌드 (Windows에서는 EAS Build 필수)
+
+```powershell
+npx eas-cli build --profile development --platform ios     # 실기기용 IPA
+npx eas-cli build --profile production --platform ios      # 앱스토어 제출용
 ```
 
 * Apple Developer 계정($99/년) 필요
-* EAS가 인증서/프로비저닝 프로파일을 자동 관리
-* 시뮬레이터용은 `eas build --profile development --platform ios --simulator`
+* EAS가 인증서/프로비저닝 프로파일 자동 생성·관리
+* 시뮬레이터에서만 돌리려면: `npx eas-cli build --profile development --platform ios --simulator`
+
+---
+
+## 한 줄 요약 (가장 자주 쓰는 흐름)
+
+```powershell
+cd C:\Users\user\Desktop\blinkit\dday-app
+npx expo start --tunnel
+```
+
+폰 Expo Go로 QR 스캔. 끝.
 
 ## 주요 기능 매핑
 
